@@ -1,0 +1,17 @@
+project_id = "veylora-capital"
+
+[auth]
+site_url = "https://veylora-capital.vercel.app"
+additional_redirect_urls = ["https://veylora-capital.vercel.app/auth/callback", "https://veylora-capital.vercel.app/auth/callback?flow=recover", "https://veylora-capital.vercel.app/admin-login?invite=1"]
+enable_signup = true
+enable_anonymous_sign_ins = false
+minimum_password_length = 14
+
+[auth.email]
+enabled = true
+enable_confirmations = true
+double_confirm_changes = true
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true

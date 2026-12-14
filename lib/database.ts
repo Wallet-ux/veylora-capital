@@ -52,7 +52,12 @@ async function open(): Promise<DB> {
   if (local) return embedded();
   if (!process.env.DATABASE_URL) throw Error("Database unavailable");
   const sql = postgres(process.env.DATABASE_URL, {
-    ssl: "verify-full",
+    ssl: process.env.SUPABASE_CA_BASE64
+      ? {
+          ca: Buffer.from(process.env.SUPABASE_CA_BASE64, "base64"),
+          rejectUnauthorized: true,
+        }
+      : "verify-full",
     prepare: false,
     max: 3,
     idle_timeout: 10,
@@ -63,8 +68,10 @@ async function open(): Promise<DB> {
     async <T>(t: string, v: unknown[] = []) =>
       Array.from(await s.unsafe(t, v as never[])) as T[];
   const [identity] = await sql`select current_user as name`;
-  if (identity.name !== "vc_app")
+  if (identity.name !== "vc_app") {
+    await sql.end();
     throw Error("Restricted application login required");
+  }
   return {
     q: wrap(sql),
     tx: <T>(work: (q: Query) => Promise<T>) =>
@@ -73,5 +80,8 @@ async function open(): Promise<DB> {
 }
 const cache = globalThis as typeof globalThis & { vcDatabase?: Promise<DB> };
 export function database() {
-  return (cache.vcDatabase ??= open());
+  return (cache.vcDatabase ??= open().catch((error) => {
+    delete cache.vcDatabase;
+    throw error;
+  }));
 }

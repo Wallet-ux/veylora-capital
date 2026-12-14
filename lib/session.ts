@@ -13,8 +13,8 @@ export const cookie = {
 export const sessionName = local ? "vc-local" : "__Host-vc";
 export async function provider() {
   const jar = await cookies();
-  const url = process.env.SUPABASE_URL,
-    key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  const url = process.env.SUPABASE_URL?.trim(),
+    key = process.env.SUPABASE_PUBLISHABLE_KEY?.trim();
   ensure(
     !local && url?.startsWith("https://") && key,
     "Dedicated authentication is not connected.",
@@ -93,7 +93,7 @@ export async function issue(
 }
 export function originOK(r: Request) {
   const origin = r.headers.get("origin") || "";
-  const base = local ? new URL(r.url).origin : process.env.APP_ORIGIN;
+  const base = local ? new URL(r.url).origin : process.env.APP_ORIGIN?.trim();
   return (
     (local
       ? loopback(origin) && new URL(origin).host === r.headers.get("host")

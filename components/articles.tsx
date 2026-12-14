@@ -17,11 +17,11 @@ export const sections: Record<string, string[][]> = {
     ],
     [
       "02  Set up access",
-      "Use your verified email and authenticator. Complete your residence and risk profile. A practice account uses synthetic information.",
+      "Use your verified email and authenticator. Complete your residence and risk profile to access your dashboard.",
     ],
     [
       "03  Try an allocation",
-      "Use virtual USD to open a portfolio. Review the simulated unit value and your transaction receipt. A redemption closes the entire position. Bank requests remain in a sandbox.",
+      "Use the calculator to explore a portfolio, adjust contributions and compare hypothetical outcomes. Orders and bank transfers are disabled on the hosted website.",
     ],
   ],
   risk: [
@@ -40,8 +40,8 @@ export const sections: Record<string, string[][]> = {
   ],
   privacy: [
     [
-      "Private testing only",
-      "Use fictitious details in this environment. The application processes account details, region, risk preferences, activity records and support messages to provide the requested service. Avoid sharing sensitive documents or credentials.",
+      "Sandbox accounts",
+      "Use an email address you control. Supabase provides authentication and database storage. Vercel hosts the application. The sandbox processes your profile, region, risk preferences, device and activity records and support messages. Never submit payment information or identity documents.",
     ],
     [
       "Cookies and providers",
@@ -55,7 +55,7 @@ export const sections: Record<string, string[][]> = {
   terms: [
     [
       "Purpose",
-      "Use this private sandbox for evaluation only. No deposit, trade, custody agreement or real entitlement results from simulated activity. The examples are educational.",
+      "Use this sandbox for evaluation only. No deposit, trade, custody agreement or real entitlement results from simulated activity. The examples are educational.",
     ],
     [
       "Responsibilities",
@@ -68,12 +68,8 @@ export const sections: Record<string, string[][]> = {
   ],
   "withdrawal-policy": [
     [
-      "Available funds",
-      "A withdrawal request may use settled virtual cash only. Pending withdrawals reserve that amount. Redeem invested positions first if needed.",
-    ],
-    [
-      "Confirmation and review",
-      "Choose a linked sandbox rail and confirm the USD amount. Verified accounts must reauthenticate. The review queue requires matching reconciliation and two authorized approvals. A rejected request releases its hold.",
+      "Account sandbox",
+      "Deposits and withdrawals are disabled on the hosted website. A local practice session uses virtual balances with no cash value.",
     ],
     [
       "No external transfers",
@@ -186,7 +182,7 @@ export function FAQ({ preview = false }: { preview?: boolean } = {}) {
             "How can I withdraw?",
             preview
               ? "The public preview has no cash accounts. No funds are deposited or withdrawn."
-              : "Redeem a position first, then request a withdrawal from available virtual cash. No bank transfer occurs.",
+              : "The hosted sandbox has no deposits or withdrawals. Local practice balances have no cash value.",
           ],
         ].map(([q, a]) => (
           <details key={q}>

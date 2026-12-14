@@ -1,10 +1,10 @@
 import { redirect, notFound } from "next/navigation";
-import { publicPreview } from "@/lib/release";
+import { publicPreview, hostedSandbox } from "@/lib/release";
 import { database } from "@/lib/database";
 import { current } from "@/lib/session";
 import { account } from "@/lib/account";
 import { plans } from "@/lib/catalog";
-import { ticker, rates } from "@/lib/market";
+import { ticker, rates, publicSymbols } from "@/lib/market";
 import { uploadsEnabled } from "@/lib/actions";
 import { Workspace } from "@/components/workspace";
 import { CurrencyProvider } from "@/components/common";
@@ -48,6 +48,8 @@ export default async function Dashboard({
         catalog={catalog}
         quotes={quotes}
         features={{
+          readOnlyFinance: hostedSandbox,
+          markets: hostedSandbox ? publicSymbols() : undefined,
           uploads: uploadsEnabled(),
           email: !!process.env.RESEND_API_KEY,
           passkey: process.env.PASSKEYS === "enabled",

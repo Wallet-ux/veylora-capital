@@ -13,7 +13,13 @@ Every private page resolves a server-side session. Authenticated actions re-read
 |Read-only Auditor · auditor|Financial reporting, security events and audit log reads. No business mutations.|
 |All staff|Shared activity counts. Staff accounts are separate from investors and cannot place investor orders.|
 
-## Provision a dedicated staff member
+## Hosted sandbox invitation
+
+Only a trusted operator can send a Supabase Auth invitation to an explicitly approved staff address. Use the exact redirect ending in `/admin-login?invite=1`. Reserve the returned, previously unused Auth UUID in `vc_private.staff_invitations` using the database owner. Record the matching email, role and approver. The 24-hour reservation grants no session. Never copy invitation URLs or authentication factors into logs or chat.
+
+The intended recipient opens the original invitation, chooses a password and verifies a TOTP authenticator. The application checks the provider identity and AAL2. The database independently checks the reserved UUID, invitation, confirmed address, verified TOTP, expiry and absence of an existing profile. Activation consumes the reservation, records the role and audit entry, and starts a staff session in one transaction. No investor wallet is created. Country ZZ and suitability 1 are internal staff defaults excluded from investor eligibility. For a failed setup inspect the reservation, confirm account ownership independently and invalidate stale invitations before reissuing. Public registration cannot reserve a role.
+
+## Production staff procedure before financial release
 
 1. In private staging, use a separately owned staff address. Obtain a documented ticket with two named approvals and a scoped access expiry. A trusted operator verifies identity outside support and sends a single-use Supabase invitation through the dedicated tenant. Confirm the hosted invitation redirect and email template in staging before use.
 2. Enroll the dedicated identity as an ordinary account with verified email, a unique password and TOTP in a supervised session. Confirm the immutable Auth UUID, verified factors, matching profile and zero investment activity. Sign out globally. Never promote an investor account that has held funds.

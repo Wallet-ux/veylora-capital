@@ -1,5 +1,5 @@
 import { redirect, notFound } from "next/navigation";
-import { publicPreview } from "@/lib/release";
+import { publicPreview, hostedSandbox } from "@/lib/release";
 import { database } from "@/lib/database";
 import { current } from "@/lib/session";
 import { consoleData } from "@/lib/administration";
@@ -21,6 +21,7 @@ export default async function AdminPage() {
   ]);
   return (
     <AdminConsole
+      readOnlyFinance={hostedSandbox}
       data={JSON.parse(JSON.stringify(data))}
       plans={products}
       uploads={uploadsEnabled()}

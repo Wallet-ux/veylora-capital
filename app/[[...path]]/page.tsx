@@ -3,7 +3,7 @@ import Link from "next/link";
 import { database, local } from "@/lib/database";
 import { plans, valuations } from "@/lib/catalog";
 import { rates, ticker, headlines, publicSymbols } from "@/lib/market";
-import { publicPreview } from "@/lib/release";
+import { publicPreview, published, hostedSandbox } from "@/lib/release";
 import { illustration, illustrations } from "@/lib/illustrations";
 import { instruments } from "@/lib/instruments";
 import { paths } from "@/lib/domain";
@@ -76,11 +76,11 @@ export default async function Page({ params, searchParams }: Props) {
         {home ? (
           <>
             <Ticker quotes={quotes} />
-            {publicPreview && (
+            {published && (
               <div className="wrap publicNote">
                 <small>
-                  Educational preview · No deposits or real investments. EUR
-                  reference rates from the{" "}
+                  {hostedSandbox ? "Account sandbox" : "Educational preview"} ·
+                  No deposits or real investments. EUR reference rates from the{" "}
                   <a
                     className="gold"
                     href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"
@@ -158,9 +158,9 @@ export default async function Page({ params, searchParams }: Props) {
             ) : key === "markets" ? (
               <>
                 <Markets
-                  available={publicPreview ? publicSymbols() : undefined}
+                  available={published ? publicSymbols() : undefined}
                   initial={
-                    publicPreview
+                    published
                       ? publicSymbols().includes(sp.symbol)
                         ? sp.symbol
                         : "EUR"
@@ -207,9 +207,18 @@ export default async function Page({ params, searchParams }: Props) {
               <Article name={key} copy={about} preview={publicPreview} />
             ) : (
               <Auth
-                mode={key}
+                mode={
+                  hostedSandbox && key === "admin-login" && sp.invite === "1"
+                    ? "invite"
+                    : key
+                }
                 local={local}
                 passkeys={process.env.PASSKEYS === "enabled"}
+                google={process.env.GOOGLE_AUTH === "enabled"}
+                restrictedEmail={
+                  hostedSandbox && process.env.AUTH_CUSTOM_SMTP !== "enabled"
+                }
+                failedCallback={sp.error === "callback"}
               />
             )}
           </div>

@@ -74,6 +74,8 @@ const links = [
   ["security", "Security", ShieldCheck],
 ] as const;
 type Features = {
+  readOnlyFinance: boolean;
+  markets?: string[];
   uploads: boolean;
   email: boolean;
   passkey: boolean;
@@ -193,7 +195,12 @@ function Overview({
               dark
             />
           ) : (
-            <Empty>Open a portfolio to see your allocation.</Empty>
+            <Empty>
+              No holdings yet.{" "}
+              <Link href="/dashboard/portfolios">
+                Explore portfolio allocations →
+              </Link>
+            </Empty>
           )}
         </section>
       </div>
@@ -450,18 +457,24 @@ export function Workspace({
     <div className={"desk " + (collapsed ? "fold" : "")}>
       <aside className="rail">
         <Brand />
-        {links.map(([slug, name, Icon]) => (
-          <Link
-            key={slug}
-            href={"/dashboard/" + slug}
-            title={name}
-            aria-label={name}
-            aria-current={view === slug ? "page" : undefined}
-          >
-            <Icon />
-            <span>{name}</span>
-          </Link>
-        ))}
+        {links
+          .filter(
+            ([slug]) =>
+              !features.readOnlyFinance ||
+              !["deposit", "withdraw"].includes(slug),
+          )
+          .map(([slug, name, Icon]) => (
+            <Link
+              key={slug}
+              href={"/dashboard/" + slug}
+              title={name}
+              aria-label={name}
+              aria-current={view === slug ? "page" : undefined}
+            >
+              <Icon />
+              <span>{name}</span>
+            </Link>
+          ))}
         <button onClick={() => signout()} title="Log out" aria-label="Log out">
           <LogOut />
           <span>Log out</span>
@@ -513,7 +526,9 @@ export function Workspace({
                 {view === "overview"
                   ? "Welcome back, " + p.first_name + ". "
                   : ""}
-                Sandbox · Simulated holdings and balances · USD
+                {features.readOnlyFinance
+                  ? "Account sandbox · Transactions disabled · USD"
+                  : "Sandbox · Simulated holdings and balances · USD"}
               </small>
             </div>
             {["overview", "wallet"].includes(view) && (
@@ -524,16 +539,24 @@ export function Workspace({
                 >
                   <Download /> Export
                 </Button>
-                <Button asChild>
-                  <Link href="/dashboard/withdraw">
-                    <ArrowUpRight /> Withdraw
-                  </Link>
-                </Button>
-                <Button asChild>
-                  <Link href="/dashboard/deposit">
-                    <Plus /> Deposit
-                  </Link>
-                </Button>
+                {features.readOnlyFinance ? (
+                  <Button asChild>
+                    <Link href="/calculator">Explore projections</Link>
+                  </Button>
+                ) : (
+                  <>
+                    <Button asChild>
+                      <Link href="/dashboard/withdraw">
+                        <ArrowUpRight /> Withdraw
+                      </Link>
+                    </Button>
+                    <Button asChild>
+                      <Link href="/dashboard/deposit">
+                        <Plus /> Deposit
+                      </Link>
+                    </Button>
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -553,12 +576,33 @@ export function Workspace({
               )}
             </>
           )}
-          {view === "markets" && <Markets initial="SP500" dark />}
+          {view === "markets" && (
+            <Markets
+              initial={features.markets ? "EUR" : "SP500"}
+              available={features.markets}
+              dark
+            />
+          )}
           {view === "portfolios" && <PlanList plans={catalog} inside />}
           {view === "invest" && plan && (
             <div className="two">
               <Detail p={plan} inside />
-              <Order a={a} plan={plan} kind="investment" />
+              {features.readOnlyFinance ? (
+                <section className="panel stack">
+                  <h2>Explore this portfolio</h2>
+                  <p>
+                    Orders and transfers are disabled. Use the calculator to
+                    explore hypothetical outcomes without committing funds.
+                  </p>
+                  <Button asChild>
+                    <Link href={"/calculator?plan=" + plan.id}>
+                      Calculate projections
+                    </Link>
+                  </Button>
+                </section>
+              ) : (
+                <Order a={a} plan={plan} kind="investment" />
+              )}
             </div>
           )}
           {view === "investments" && <Holdings a={a} />}
@@ -590,9 +634,19 @@ export function Workspace({
           {["wallet", "transactions"].includes(view) && (
             <Transactions a={a} hide={hide} />
           )}
-          {["deposit", "withdraw"].includes(view) && (
-            <Order a={a} kind={view === "deposit" ? "deposit" : "withdrawal"} />
-          )}
+          {["deposit", "withdraw"].includes(view) &&
+            (features.readOnlyFinance ? (
+              <section className="panel stack">
+                <h2>Transfers disabled</h2>
+                <p>No money can be sent or received in this sandbox.</p>
+                <Link href="/dashboard/wallet">View wallet →</Link>
+              </section>
+            ) : (
+              <Order
+                a={a}
+                kind={view === "deposit" ? "deposit" : "withdrawal"}
+              />
+            ))}
           {view === "support" && (
             <Tickets {...a} id={p.id} uploads={features.uploads} />
           )}

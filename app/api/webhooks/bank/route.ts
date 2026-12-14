@@ -1,7 +1,9 @@
 import { database } from "@/lib/database";
+import { published } from "@/lib/release";
 import { bounded, ensure, signature, PolicyError } from "@/lib/security";
 import { reconcile } from "@/lib/administration";
 export async function POST(r: Request) {
+  if (published) return new Response(null, { status: 404 });
   try {
     const raw = await bounded(r);
     ensure(

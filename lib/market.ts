@@ -1,7 +1,7 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import { history, fx, symbols, eurHistory } from "./history.mjs";
-import { publicPreview } from "./release";
+import { published } from "./release";
 import snapshot from "./ecb.json";
 import { publicFx } from "./instruments";
 import type { Series, Rates } from "./instruments";
@@ -41,7 +41,7 @@ const candle = z.object({
 async function loadSeries(key: string): Promise<Series | null> {
   if (!Object.hasOwn(instruments, key)) return null;
   const column = publicFx.indexOf(key) + 1;
-  if (column && (publicPreview || column > 1)) {
+  if (column && (published || column > 1)) {
     const data = await fixings();
     return {
       key,
@@ -139,7 +139,7 @@ export async function series(key: string) {
   return data;
 }
 export async function ticker() {
-  if (publicPreview) {
+  if (published) {
     const allowed = publicSymbols();
     const keys = [
       ...new Set(
@@ -173,7 +173,7 @@ export async function ticker() {
 }
 let reference: { at: number; rates: Rates } | undefined;
 export async function rates() {
-  if (publicPreview) {
+  if (published) {
     const [date, usd, gbp] = (await fixings()).at(-1)!;
     return { USD: 1, EUR: 1 / usd, GBP: gbp / usd, date };
   }

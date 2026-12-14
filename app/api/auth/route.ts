@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { cookies } from "next/headers";
-import { database, local } from "@/lib/database";
+import { database, local, type Query } from "@/lib/database";
+import { hostedSandbox } from "@/lib/release";
 import { createProfile, details } from "@/lib/profile";
 import {
   originOK,
@@ -13,9 +14,16 @@ import {
 import { bounded, limit, ensure, hash, PolicyError } from "@/lib/security";
 import { seedInvestor } from "@/lib/finance";
 import { randomBytes } from "node:crypto";
-const email = z.email().max(254),
+const email = z.string().trim().toLowerCase().pipe(z.email().max(254)),
   password = z.string().min(14).max(128);
 const form = z.discriminatedUnion("action", [
+  z.strictObject({
+    action: z.literal("invite"),
+    access: z.string().min(32).max(8192),
+    refresh: z.string().min(8).max(512),
+    password,
+    confirm: password,
+  }),
   z.strictObject({
     action: z.literal("signup"),
     email,
@@ -60,6 +68,17 @@ const form = z.discriminatedUnion("action", [
   }),
 ]);
 const ok = (next: string) => Response.json({ next });
+async function invited(q: Query, id: string) {
+  return (
+    hostedSandbox &&
+    (
+      await q(
+        "select user_id from vc_private.staff_invitations where user_id=$1 and activated_at is null and expires_at>now()",
+        [id],
+      )
+    ).length === 1
+  );
+}
 export async function POST(r: Request) {
   try {
     ensure(originOK(r));
@@ -101,11 +120,41 @@ export async function POST(r: Request) {
       return ok("/dashboard");
     }
     const auth = await provider(),
-      base = process.env.APP_ORIGIN;
+      base = process.env.APP_ORIGIN?.trim();
     ensure(base?.startsWith("https://"));
     const callback = base + "/auth/callback";
+    if (x.action === "invite") {
+      ensure(
+        hostedSandbox && x.confirm === x.password,
+        "Passwords must match.",
+        400,
+      );
+      const result = await auth.setSession({
+        access_token: x.access,
+        refresh_token: x.refresh,
+      });
+      const {
+        data: { user },
+      } = await auth.getUser();
+      ensure(
+        !result.error &&
+          user?.email_confirmed_at &&
+          (await invited(q, user.id)),
+        "Staff invitation expired or unavailable.",
+        403,
+      );
+      const changed = await auth.updateUser({ password: x.password });
+      ensure(
+        !changed.error,
+        "Choose a different password or request a new invitation.",
+        400,
+      );
+      jar.set("vc-staff", "yes", { ...cookie, maxAge: 600 });
+      return ok("/verify");
+    }
     if ("email" in x) await limit(q, "signin" + x.email.toLowerCase(), 6);
     if (x.action === "google") {
+      ensure(process.env.GOOGLE_AUTH === "enabled");
       jar.delete("vc-staff");
       const { data } = await auth.signInWithOAuth({
         provider: "google",
@@ -130,6 +179,7 @@ export async function POST(r: Request) {
     if (x.action === "signup" || x.action === "reset") {
       ensure(x.password === x.confirm, "Passwords must match.", 400);
       if (x.action === "signup") {
+        jar.delete("vc-staff");
         const result = await auth.signUp({
           email: x.email,
           password: x.password,
@@ -139,10 +189,27 @@ export async function POST(r: Request) {
           },
         });
         ensure(
+          result.error?.status !== 429,
+          "Email delivery is rate limited. Wait before requesting another email.",
+          429,
+        );
+        ensure(
+          result.error?.code !== "email_address_not_authorized",
+          "This email cannot receive verification until a sender is configured.",
+          403,
+        );
+        ensure(
           !result.error,
           "Registration could not be completed. Check your details and use a unique password.",
           400,
         );
+        if (result.data.session) {
+          await auth.signOut({ scope: "local" });
+          throw new PolicyError(
+            "Email verification is unavailable. Contact the site operator.",
+            503,
+          );
+        }
         return Response.json({
           message:
             "Check your inbox. Verify your address in this browser to continue.",
@@ -193,6 +260,17 @@ export async function POST(r: Request) {
           401,
         );
       }
+      const [assigned] = await q(
+        "select role from user_roles where user_id=$1",
+        [data.user.id],
+      );
+      if (Boolean(assigned || (await invited(q, data.user.id))) !== x.staff) {
+        await auth.signOut({ scope: "local" });
+        throw new PolicyError(
+          "Use the correct sign-in portal for this account.",
+          403,
+        );
+      }
       jar.set("vc-staff", x.staff ? "yes" : "no", { ...cookie, maxAge: 600 });
       return ok("/verify");
     }
@@ -235,6 +313,8 @@ export async function POST(r: Request) {
     const role = (
       await q("select role from user_roles where user_id=$1", [user.id])
     )[0];
+    const pending = !role && (await invited(q, user.id));
+    ensure(!pending || staff, "Use the staff portal to finish setup.");
     const profile = (
       await q("select id,phone,suspended from profiles where id=$1", [user.id])
     )[0];
@@ -262,7 +342,11 @@ export async function POST(r: Request) {
     ensure(factors);
     const factor = factors.totp[0];
     if (x.action === "factor") {
-      ensure(Boolean(role) === staff, "Use the correct sign-in portal.", 403);
+      ensure(
+        Boolean(role || pending) === staff,
+        "Use the correct sign-in portal.",
+        403,
+      );
       if (factor)
         return Response.json({ message: "Enter your authenticator code." });
       ensure(!role, "Administrator enrollment requires supervised setup.", 403);
@@ -297,17 +381,37 @@ export async function POST(r: Request) {
     } else ensure(x.action === "onboard" && !profile && !role && !staff);
     ensure(
       (await auth.mfa.getAuthenticatorAssuranceLevel()).data?.currentLevel ===
-        "aal2" && Boolean(role) === staff,
+        "aal2" && Boolean(role || pending) === staff,
     );
+    if (pending) {
+      ensure(staff && !profile && x.action === "verify");
+      await db.tx(async (t) => {
+        await t("select vc_private.accept_staff($1)", [user.id]);
+        await issue(t, user.id, true, device);
+      });
+      jar.delete("vc-staff");
+      jar.delete("vc-factor");
+      return ok("/admin");
+    }
     if (!profile) {
       const info = details.safeParse(
         x.action === "onboard" ? x.profile : user.user_metadata.registration,
       );
       if (!info.success) return ok("/onboarding");
-      await db.tx((t) => createProfile(t, user.id, user.email!, info.data));
+      try {
+        await db.tx((t) => createProfile(t, user.id, user.email!, info.data));
+      } catch (e) {
+        if ((e as { code?: string }).code !== "23505") throw e;
+        if (x.action !== "onboard") return ok("/onboarding");
+        throw new PolicyError(
+          "Profile already in use. Choose a different username or sign in again.",
+          409,
+        );
+      }
     }
     await db.tx((t) => issue(t, user.id, staff, device));
     jar.delete("vc-staff");
+    jar.delete("vc-factor");
     return ok(staff ? "/admin" : "/dashboard");
   } catch (e) {
     return Response.json(

@@ -1,10 +1,14 @@
 # Veylora Capital
 
-**Invest Beyond Boundaries.** Educational preview, 14 December 2026. No brokerage, custody, real deposits, withdrawals or trades. Do not use real personal details. No live-money mode exists. Read the [security audit](SECURITY_AUDIT.md) and [financial release gates](DEPLOYMENT_CHECKLIST.md).
+**Invest Beyond Boundaries.** Educational account sandbox, 14 December 2026. No brokerage, custody, real deposits, withdrawals or trades. Never upload payment or identity documents. No live-money mode exists. Read the [security audit](SECURITY_AUDIT.md) and [financial release gates](DEPLOYMENT_CHECKLIST.md).
 
 ## Public website
 
-The Vercel public site is read-only. It serves ten portfolio illustrations, comparisons, an investment calculator and historical EUR reference rates. Account creation, staff tools and financial operations are disabled. For a local preview set VEYLORA_PUBLIC_PREVIEW=1 before building and starting. Public Vercel production builds always use this mode. Update the illustrative seed snapshot with `npx tsx scripts/snapshot.ts` and the reference history with `node scripts/public-rates.mjs`.
+The [hosted sandbox](https://veylora-capital.vercel.app) supports [registration](https://veylora-capital.vercel.app/register), [investor login](https://veylora-capital.vercel.app/login) and [staff login](https://veylora-capital.vercel.app/admin-login). Email verification and authenticator enrollment are required. New investors have zero funds. Hosted orders, adjustments, deposits, withdrawals and bank callbacks are disabled. The local practice environment is separate.
+
+The [built-in Supabase sender](https://supabase.com/docs/guides/auth/auth-smtp) only delivers to project team members. Use a dedicated verified domain and configure custom SMTP in Supabase before external onboarding. Test signup and recovery in the originating browser and only then set AUTH_CUSTOM_SMTP=enabled in Vercel to remove the notice. GOOGLE_AUTH=enabled is separate and requires a configured OAuth client. Never grant someone project access to work around the email restriction.
+
+On a new empty project apply both migrations in order, then seed.sql and hosted-sandbox.sql. Review the exact site and callback URLs in supabase/config.toml before applying the auth configuration. Set VEYLORA_ACCOUNT_MODE=sandbox only on the dedicated production target with APP_ORIGIN matching its canonical Vercel domain, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_CA_BASE64 (base64 of the provider PEM root CA), and a TLS DATABASE_URL using the restricted vc_app.<project-ref> transaction pooler on port 6543 and database postgres. Store secrets with the deployment provider. Never use a service key in the application. To disable account access set VEYLORA_PUBLIC_PREVIEW=1 and redeploy. Missing or mismatched bindings default to the educational preview.
 
 Exchange-rate history comes from the [European Central Bank](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) via [Frankfurter](https://frankfurter.dev). Dated values are indicative. The public site checks for newer observations and falls back to its dated snapshot. Other feeds remain subject to distribution rights.
 
@@ -31,7 +35,7 @@ Open [the local application](http://127.0.0.1:3000). Choose **Log in → Open pr
 |app/admin and lib/administration|Separate authorization boundary, review queues, publishing, reconciliation, audit and reports|
 |app/api and lib/session|Same-origin validated JSON actions, verified provider identity, scoped reads and step-up|
 |lib/finance, lib/account, lib/domain|Double-entry journal, valuation reads, portfolio arithmetic and USD formatting|
-|supabase|Single initial PostgreSQL migration, synthetic investment product seed and a local-only Auth schema shim|
+|supabase|PostgreSQL migrations, hosted financial restrictions, illustrative portfolio seed and a local-only Auth schema shim|
 |tests, ops and .github|Regression tests, backup worker templates and private CI configuration|
 
 Read [design tokens](DESIGN.md), [the implementation plan](IMPLEMENTATION_PLAN.md), [threat model](THREAT_MODEL.md), [security architecture](SECURITY.md), [authorization](ACCESS_CONTROL.md), [privacy](DATA_PRIVACY.md), [incident playbook](INCIDENT_RESPONSE.md), [recovery](DISASTER_RECOVERY.md) and [test evidence](TESTING.md).

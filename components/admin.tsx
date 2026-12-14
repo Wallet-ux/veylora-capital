@@ -124,10 +124,12 @@ function EditPlan({ plan }: { plan: Plan }) {
   );
 }
 export function AdminConsole({
+  readOnlyFinance,
   data,
   plans,
   uploads,
 }: {
+  readOnlyFinance: boolean;
   data: Admin;
   plans: Plan[];
   uploads: boolean;
@@ -258,6 +260,13 @@ export function AdminConsole({
           )}
           {view === "Finance" && (
             <>
+              {readOnlyFinance && (
+                <p>
+                  Reports only. Deposits, withdrawals, orders and adjustments
+                  are disabled.
+                </p>
+              )}
+              {!money.length && <p>No matching transactions.</p>}
               <Button
                 onClick={() =>
                   csv("Sandbox-finance", [
@@ -286,20 +295,23 @@ export function AdminConsole({
                         : t.reconciliation}{" "}
                       · {t.approvals} approvals
                     </p>
-                    {can("money") && t.status === "pending" && (
-                      <div className="actions">
-                        {["approve", "reject"].map((action) => (
-                          <Button
-                            disabled={busy}
-                            key={action}
-                            onClick={() => run({ action, id: t.id })}
-                          >
-                            {action}
-                          </Button>
-                        ))}
-                      </div>
-                    )}
-                    {can("money") &&
+                    {!readOnlyFinance &&
+                      can("money") &&
+                      t.status === "pending" && (
+                        <div className="actions">
+                          {["approve", "reject"].map((action) => (
+                            <Button
+                              disabled={busy}
+                              key={action}
+                              onClick={() => run({ action, id: t.id })}
+                            >
+                              {action}
+                            </Button>
+                          ))}
+                        </div>
+                      )}
+                    {!readOnlyFinance &&
+                      can("money") &&
                       t.status === "completed" &&
                       ["deposit", "fee", "withdrawal"].includes(t.kind) && (
                         <details>

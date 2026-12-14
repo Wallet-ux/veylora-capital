@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { publicPreview } from "./lib/release";
+import { publicPreview, hostedSandbox } from "./lib/release";
 export function proxy(request: NextRequest) {
+  if (hostedSandbox && request.nextUrl.pathname === "/api/webhooks/bank")
+    return new NextResponse(null, { status: 404 });
   if (publicPreview) {
     const path = request.nextUrl.pathname;
     if (
@@ -22,7 +24,7 @@ export function proxy(request: NextRequest) {
   const response = NextResponse.next({ request: { headers } });
   response.headers.set("Content-Security-Policy", csp);
   if (
-    /^\/(admin|dashboard|auth|api|login|register|recover|reset)/.test(
+    /^\/(admin|dashboard|auth|api|login|register|recover|reset|onboarding|verify)/.test(
       request.nextUrl.pathname,
     )
   ) {

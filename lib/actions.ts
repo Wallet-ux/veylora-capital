@@ -6,6 +6,7 @@ import { startCheck } from "./identity";
 import { order } from "./finance";
 import { audit, ensure, notify } from "./security";
 import { locales } from "./domain";
+import { published } from "./release";
 const content = z
   .string()
   .trim()
@@ -108,6 +109,20 @@ async function attachment(q: Query, message: string, data: string) {
 }
 export async function apply(q: Query, u: Principal, input: unknown) {
   const { action } = z.object({ action: z.string() }).parse(input);
+  if (published)
+    ensure(
+      ![
+        "deposit",
+        "withdrawal",
+        "investment",
+        "redemption",
+        "adjust",
+        "approve",
+        "reject",
+      ].includes(action),
+      "Financial transactions are disabled in the account sandbox.",
+      403,
+    );
   if (["investment", "deposit", "withdrawal", "redemption"].includes(action))
     return { id: await order(q, u, input) };
   if (u.staff && !["reply", "manage"].includes(action)) {

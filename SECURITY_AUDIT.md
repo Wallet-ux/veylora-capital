@@ -1,8 +1,14 @@
 # Technical and security audit • 14 December 2026
 
-**Decision — do not release.** This is an internal engineering review of a private sandbox. It does not establish ASVS Level 2 or Level 3 verification. The original repository contained only Git metadata. No existing application, secrets, remote, account configuration or deployment was available to audit. Work covers new Next.js code, server routes, TypeScript domain logic, PostgreSQL migration and seed, local runtime, dependency lock, CI and backup templates. No external account or infrastructure was tested. No actual client funds can move.
+**Decision — no financial release.** The educational account sandbox is deployed. This review does not establish ASVS Level 2 or Level 3 verification.
 
-## Verification record
+## Hosted account verification, 14 December 2026
+
+The dedicated Supabase database reported RLS on all 33 public tables, zero tables with direct anonymous or authenticated CRUD grants, and no direct transaction or role inserts by the application login. Verified the pooler over TLS using the provider CA and enabled SSL enforcement. The Vercel build passed. Mobile browser checks covered registration through step two, login, staff login, both signed-out dashboard guards and the homepage. Hosted practice access returned 403, unauthenticated actions 401 and the bank webhook 404. The Vercel runtime has no Supabase administrative API key.
+
+Twenty Vitest tests passed, including an isolated database simulation of verified invitation activation, duplicate rejection, separation of dashboards and financial restrictions. TypeScript, lint and Secretlint passed. The security lint pass produced 37 warnings and no errors. Keep the default email restriction visible until verified custom SMTP is tested. Confirm live invitation completion, signup, recovery and MFA with dedicated accounts before broader access. Authentication email delivery, privileged provisioning, backup recovery and independent testing remain operational review items.
+
+## Earlier local verification record, before hosted setup
 
 |Control family|Evidence|Limits|
 |---|---|---|
