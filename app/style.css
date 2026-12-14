@@ -1,0 +1,504 @@
+.desk {
+  --page: #090f15;
+  --surface: #111920;
+  --ink: #f5f7f8;
+  --muted: #b2bec9;
+  --line: #26333f;
+  --wash: #1c2730;
+  --gain: #36dfaa;
+  --loss: #ff8077;
+  --link: #e1c68f;
+  background: var(--page);
+  color: var(--ink);
+  min-height: 100svh;
+  display: flex;
+  font-size: 14px;
+  --rail: 224px;
+}
+.desk .panel {
+  padding: 20px;
+  border-radius: 14px;
+}
+.desk .panel.stack {
+  gap: 16px;
+}
+.desk h1 {
+  font-size: 28px;
+  margin-bottom: 4px;
+}
+.desk h2 {
+  font-size: 23px;
+}
+.desk h3 {
+  font-size: 16px;
+  letter-spacing: -0.015em;
+  font-weight: 680;
+}
+.desk small {
+  font-size: 13px;
+}
+.desk [data-slot="button"] {
+  height: 38px;
+  font-size: 14px;
+  padding-inline: 14px !important;
+}
+.desk [data-variant="outline"] {
+  border-color: var(--line);
+  background: var(--wash);
+}
+.desk .actions,
+.desk .between {
+  gap: 10px;
+}
+.rail {
+  background: #0d151e;
+  width: var(--rail);
+  flex-shrink: 0;
+  height: 100svh;
+  position: sticky;
+  top: 0;
+  border-right: 1px solid var(--line);
+  padding: 16px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+.rail .brand {
+  padding: 0 10px 19px;
+}
+.rail .brand img {
+  width: 43px;
+}
+.rail .brand span {
+  font-size: 17px;
+}
+.rail .brand small {
+  font-size: 9px;
+}
+.rail > a:not(.brand),
+.rail > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  white-space: nowrap;
+  color: #cbd4dc;
+}
+.rail svg {
+  width: 19px;
+  height: 19px;
+}
+.rail a[aria-current],
+.rail > a:not(.brand):hover,
+.rail button:hover {
+  color: #edcf95;
+  background: #302b23;
+}
+.rail button {
+  margin-top: auto;
+}
+.deskBody {
+  flex: 1;
+}
+.deskBar {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 14px 2.25vw;
+  border-bottom: 1px solid var(--line);
+  background: #0d141c;
+  min-height: 68px;
+}
+.deskBar svg {
+  width: 20px;
+}
+.balance {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-left: auto;
+}
+.balance b {
+  font-size: 18px;
+}
+.deskName {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #dfc69b;
+  color: #0c1624;
+  font-weight: 750;
+}
+.bell {
+  position: relative;
+}
+.bell b {
+  position: absolute;
+  right: -7px;
+  top: -4px;
+  border-radius: 12px;
+  background: #e8c681;
+  color: var(--navy);
+  font-size: 10px;
+  padding: 0 4px;
+}
+.deskMain {
+  padding: 24px 2.25vw 72px;
+  max-width: 1700px;
+  margin: auto;
+  gap: 18px;
+}
+.metrics,
+.overviewCharts,
+.three {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.overviewCharts {
+  grid-template-columns: 1.45fr 1fr;
+}
+.stat svg {
+  width: 33px;
+  height: 33px;
+  padding: 7px;
+  background: #17bf9218;
+  color: #1cc995;
+  border-radius: 9px;
+}
+.stat:nth-child(2) svg {
+  color: #5597ee;
+  background: #117bff18;
+}
+.stat:nth-child(3) svg {
+  color: #b77af7;
+  background: #b437ff18;
+}
+.stat:last-child svg {
+  color: #eab543;
+  background: #c88a001c;
+}
+.stat strong {
+  font-size: clamp(21px, 1.85vw, 32px);
+  font-weight: 570;
+  display: block;
+  letter-spacing: -0.035em;
+  margin-block: 4px;
+}
+.stat .between {
+  font-size: 14px;
+}
+.overviewCharts .allocation {
+  flex: 1;
+  gap: 5%;
+}
+.desk .plot {
+  height: 200px;
+}
+.desk .switches button {
+  padding: 5px 9px;
+  font-size: 13px;
+  border: 1px solid var(--line);
+}
+.desk .switches button[aria-pressed="true"] {
+  background: #223e39;
+  color: #52edbb;
+}
+.desk .donut b {
+  font-size: 13px;
+}
+.desk .allocation button {
+  border-bottom: 1px solid var(--line);
+  padding: 9px 0;
+}
+.desk .miniature .legendLine {
+  padding: 0;
+  border: 0;
+}
+.desk .planRows {
+  background: var(--surface);
+}
+.watch > button {
+  font-weight: 600;
+}
+.watch > div,
+.watch a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.watch > div {
+  margin-top: 10px;
+}
+.watch a {
+  flex: 1;
+  padding-inline: 12px;
+  border-left: 1px solid var(--line);
+}
+.watch a:first-child {
+  padding-left: 0;
+  border: 0;
+}
+.watch small,
+.receipt small,
+.ticket small {
+  display: block;
+  margin-top: 4px;
+}
+.watch button small {
+  display: inline;
+}
+.watch a > div + div {
+  text-align: right;
+  font-size: 12px;
+}
+.watch .spark {
+  height: 24px;
+  width: 70px;
+}
+.three .panel > .between > a {
+  font-size: 13px;
+  color: var(--muted);
+}
+.receipt summary {
+  cursor: pointer;
+  list-style: none;
+  text-transform: capitalize;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.receipt summary > div + div {
+  text-align: right;
+}
+.receipt > div,
+.message,
+.ticket {
+  background: var(--wash);
+  padding: 14px;
+  border-radius: 7px;
+}
+.ticket {
+  text-align: left;
+}
+.ticket[aria-pressed="true"] {
+  outline: 1px solid var(--button);
+}
+progress {
+  width: 100%;
+  height: 6px;
+  accent-color: #17c795;
+}
+.desk .chat .panel {
+  background: var(--surface);
+}
+@media (min-width: 961px) {
+  .fold {
+    --rail: 70px;
+  }
+  .fold .rail span {
+    display: none;
+  }
+  .fold .rail .brand {
+    padding-inline: 4px;
+  }
+  .fold .rail a,
+  .fold .rail button {
+    justify-content: center;
+  }
+}
+@media (max-width: 1250px) {
+  .desk {
+    --rail: 196px;
+  }
+  .desk .panel {
+    padding: 15px;
+  }
+  .rail a:not(.brand) {
+    font-size: 13px;
+    gap: 7px;
+  }
+  .overviewCharts {
+    grid-template-columns: 1.25fr 1fr;
+  }
+  .metrics,
+  .overviewCharts,
+  .three {
+    gap: 12px;
+  }
+  .watch a {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+  .watch .spark {
+    width: 50px;
+  }
+  .desk .allocation button {
+    font-size: 13px;
+  }
+  .desk .allocation:not(.miniature) {
+    flex-wrap: wrap;
+  }
+  .desk .allocation:not(.miniature) > div + div {
+    min-width: 145px;
+  }
+  .desk .donut b {
+    font-size: 11px;
+  }
+}
+@media (max-width: 1100px) {
+  .three {
+    grid-template-columns: 1fr 1fr;
+  }
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .watch > div {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .desk .between {
+    flex-wrap: wrap;
+  }
+  .desk .watch a {
+    border: 0;
+  }
+}
+@media (max-width: 960px) {
+  .rail {
+    display: none;
+    position: fixed;
+    top: 64px;
+    height: calc(100svh - 64px);
+    z-index: 20;
+    box-shadow: 15px 16px 40px #01112350;
+  }
+  .fold .rail {
+    display: flex;
+  }
+  .deskBar {
+    position: sticky;
+    top: 0;
+    z-index: 21;
+    min-height: 64px;
+  }
+  .deskMain {
+    padding: 20px 3.5% 72px;
+  }
+  .overviewCharts {
+    grid-template-columns: 1fr;
+  }
+  .desk .allocation:not(.miniature) {
+    padding-block: 8px;
+  }
+  .desk .donut b {
+    font-size: 14px;
+  }
+  .desk .brand img {
+    width: 36px;
+  }
+}
+@media (max-width: 700px) {
+  .desk .deskName,
+  .avatar {
+    display: none;
+  }
+  .deskBar {
+    padding: 8px 5%;
+    gap: 18px;
+  }
+  .balance {
+    flex-direction: column;
+    align-items: end;
+    gap: 0;
+  }
+  .balance b {
+    font-size: 16px;
+  }
+  .desk .panel {
+    border-radius: 10px;
+  }
+  .desk .actions {
+    gap: 7px;
+  }
+  .desk .actions [data-slot="button"] {
+    padding-inline: 10px !important;
+    font-size: 13px;
+  }
+  .desk .actions svg {
+    width: 16px !important;
+  }
+  .stat .between {
+    font-size: 13px;
+  }
+  .desk .stat {
+    padding: 12px;
+  }
+  .stat svg {
+    display: none;
+  }
+  .desk .stat strong {
+    font-size: clamp(16px, 4.6vw, 23px);
+  }
+  .desk .stat small {
+    font-size: 12px;
+  }
+  .watch > div {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .watch a {
+    padding: 0;
+  }
+  .watch .spark {
+    width: 44px;
+  }
+  .three {
+    grid-template-columns: 1fr;
+  }
+  .deskMain {
+    gap: 12px;
+  }
+  .desk .switches button {
+    padding: 6px;
+  }
+  .desk .donut b {
+    font-size: 11px;
+  }
+  .desk .stack {
+    gap: 14px;
+  }
+  .desk .plot {
+    height: 180px;
+  }
+  .desk .panel > .graph {
+    width: 100%;
+  }
+}
+@media (max-width: 400px) {
+  .desk .actions [data-slot="button"] svg {
+    display: none;
+  }
+  .watch > div {
+    grid-template-columns: 1fr;
+  }
+  .desk .stat {
+    padding: 10px;
+  }
+  .stat .between {
+    font-size: 12px;
+  }
+  .desk .watch .spark {
+    width: 82px;
+  }
+}

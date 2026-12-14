@@ -1,0 +1,51 @@
+name: Private sandbox review
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run scan
+      - run: npm audit --audit-level=high
+      - run: npm run lint
+      - run: npm run sast
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Test private local server
+        run: |
+          npm run start &
+          for n in {1..45}; do curl --fail -s http://127.0.0.1:3000/login >/dev/null && break || sleep 1; done
+          npm run e2e
+  codeql:
+    if: github.event.repository.private && vars.ENABLE_CODEQL == 'yes'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v4

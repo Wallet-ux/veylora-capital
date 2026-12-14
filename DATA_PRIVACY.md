@@ -1,0 +1,22 @@
+# Data privacy and jurisdiction review
+
+This document describes evaluation behavior and questions for qualified counsel. No authorization, insurance, client asset protection, certification or commercial eligibility has been established. All real-money service is disabled for every country.
+
+|Data|Purpose and controls|Outstanding review|
+|---|---|---|
+|Names, username, email, phone, residence, language/zone, risk response, consent time and version|Profile and account operation. Supabase authenticates. No password column in the application schema.|Controller identity, lawful bases, minimization, regional notices, age and residence evidence, risk assessment and data-subject verification.|
+|Session hash, device digest, security events and audit log|Account protection and incident investigation. Device cookie lasts up to 90 days. Session limits are shorter.|Lawful retention, access reviews, location, vendor log scrubbing and breach notification exercises.|
+|Simulated orders and paired ledger entries|Accounting history, approval records and statements in virtual USD.|Custody, financial retention schedule, legal holds, record export and archival integrity.|
+|Support text and permitted attachments|Assistance within ticket scope. Separate internal notes. Scanner required.|Data loss controls, vendor agreements, redaction, document retention and secure deletion.|
+|Identity provider reference|Test session and review state. No raw identity images are collected through the application.|Approval of provider, lawful basis, any biometric processing, sanctions, AML monitoring and manual escalation.|
+|Privacy requests|Export or deletion requests recorded through settings. No automatic financial record deletion.|Verify identity, track deadlines and decisions, review holds, prepare secure delivery and audit completion. Fulfillment is manual.|
+
+No analytics, advertising or profiling cookies are configured. Essential device and authentication cookies remain necessary for protected features. Email and market updates use account preferences. Security events may generate mandatory service notices. Optional sandbox activity replays the signed-in practice investor's own entries only and stops when disabled or on page exit. Before adding optional trackers, implement consent withdrawal, per-region defaults and an auditable preference record.
+
+## Jurisdiction checklist for counsel
+
+- **United States** — classify entity, offering, advice, compensation and execution. Document SEC, applicable state, broker-dealer and adviser analysis, product eligibility, financial promotions, custody, disclosures, sanctions, customer identification, applicable privacy regimes, tax and reporting obligations. Consult [SEC investment management](https://www.sec.gov/about/divisions-offices/division-investment-management) and each relevant state authority.
+- **EU and EEA** — document home/host permissions, [MiFID II](https://www.esma.europa.eu/publications-and-data/interactive-single-rulebook/mifid-ii) classification, suitability, costs, target market, UCITS or AIFMD applicability, distribution rules and country-specific tax and language requirements. Complete [EU data protection](https://commission.europa.eu/law/law-topic/data-protection/data-protection-eu_en) review, impact assessment, vendor agreements, transfer safeguards and access/erasure procedures.
+- **United Kingdom** — obtain advice on the [FCA authorization perimeter](https://www.fca.org.uk/firms/authorisation), investment promotions, retail conduct, client asset handling, appropriateness, sanctions, AML, reporting, [UK data protection](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/) and international transfers. No protection scheme may be advertised without independent evidence.
+- **Other countries** — no cross-border assumptions. Switzerland and all other non-EU jurisdictions require separate decisions. The seed's country rows are only for a simulator. Replace them with a reviewed, versioned per-country and product matrix, independently verified residence and revocation process before commercial operation.
+- **All regions** — document legal entity, business and complaint addresses, data controllers, incident contacts, statutory timelines, retention windows and sign-off evidence. Verify stakeholders, source of funds, sanctions and ongoing screening, portfolio suitability, beneficial owners, custodian segregation, reconciliation and approved banking providers. A self-reported risk ceiling and identity session do not perform these functions.

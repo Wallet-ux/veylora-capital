@@ -1,0 +1,8 @@
+[Unit]
+Description=Veylora nightly backup schedule
+[Timer]
+OnCalendar=*-*-* 02:00:00 UTC
+Persistent=true
+Unit=veylora-backup.service
+[Install]
+WantedBy=timers.target
